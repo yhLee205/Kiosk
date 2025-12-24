@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>전교인 체육대회 음료판매</title>
+  <style>
+    :root {
+      --primary: #3182f6;
+      --bg: #f9fafb;
+      --text: #1f2937;
+      --border: #d1d5db;
+      --accent: #eef4ff;
+      --hover-bg: #e5efff;
+      --hover-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      --table-sum-bg: #f1f5ff;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .tabs {
+      display: flex;
+      background: white;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab {
+      padding: 1em;
+      cursor: pointer;
+      flex: 1;
+      text-align: center;
+      font-weight: 700;
+      color: var(--text);
+      transition: background-color 0.3s, color 0.3s;
+    }
+    .tab:hover {
+      background-color: var(--accent);
+    }
+    .tab.active {
+      color: var(--primary);
+      border-bottom: 3px solid var(--primary);
+      background-color: var(--accent);
+    }
+    .section {
+      display: none;
+      padding: 2em;
+    }
+    .section.active {
+      display: block;
+    }
+    h2, h3, h4 {
+      font-weight: 800;
+    }
+    .menu-grid {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .menu-item {
+      width: 135px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-align: center;
+      padding: 10px;
+      cursor: pointer;
+      transition: box-shadow 0.2s, background-color 0.3s, transform 0.2s;
+      font-weight: 700;
+    }
+    .menu-item:hover {
+      box-shadow: var(--hover-shadow);
+      background-color: var(--hover-bg);
+      transform: translateY(-2px);
+    }
+    .menu-item:hover div {
+      color: var(--primary);
+    }
+    .menu-item img {
+      width: 115px;
+      height: 100px;
+      border-radius: 6px;
+      object-fit: cover;
+      transition: transform 0.3s;
+    }
+    .menu-item:hover img {
+      transform: scale(1.05);
+    }
+    .order-item {
+      background: white;
+      padding: 10px;
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: background-color 0.3s, box-shadow 0.2s;
+    }
+    .order-item:hover {
+      background-color: var(--hover-bg);
+      box-shadow: var(--hover-shadow);
+    }
+    button {
+      background-color: var(--primary);
+      color: white;
+      padding: 14px 22px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 800;
+      margin-top: 1em;
+      font-size: 16px;
+      transition: background-color 0.3s, box-shadow 0.3s;
+    }
+    button:hover {
+      background-color: #1e60d2;
+      box-shadow: var(--hover-shadow);
+    }
+    .order-block {
+      background: white;
+      border: 1px solid var(--border);
+      padding: 12px;
+      margin-bottom: 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      transition: background-color 0.3s, box-shadow 0.3s;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .order-block:hover {
+      background-color: var(--hover-bg);
+      box-shadow: var(--hover-shadow);
+    }
+    .order-block-content {
+      flex-grow: 1;
+    }
+    .order-block-content small {
+      display: block;
+      font-weight: 500;
+      font-size: 13px;
+      color: #6b7280;
+      margin-top: 6px;
+    }
+    .order-block button {
+      background: var(--primary);
+      color: white;
+      padding: 6px 14px;
+      font-size: 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      transition: background-color 0.3s;
+      margin-left: 12px;
+    }
+    .order-block button:hover {
+      background-color: #1e60d2;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: white;
+      margin-top: 20px;
+      text-align: center;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 12px;
+      font-weight: 700;
+      text-align: center;
+      transition: background-color 0.2s;
+    }
+    th {
+      background-color: var(--accent);
+    }
+    tr:hover td {
+      background-color: var(--hover-bg);
+    }
+    tfoot tr {
+      background-color: var(--table-sum-bg);
+    }
+    .order-list {
+      margin-top: 1em;
+    }
+  </style>
+</head>
+<body>
+  <div class="tabs">
+    <div class="tab active" data-tab="kiosk">메뉴</div>
+    <div class="tab" data-tab="queue">주문내역</div>
+    <div class="tab" data-tab="db">매출</div>
+  </div>
+
+  <div class="section active" id="kiosk">
+    <h2>메뉴</h2>
+    <div class="menu-grid" id="menuList"></div>
+    <h3>주문 내역</h3>
+    <div class="order-list" id="orderList"></div>
+    <div>합계 : <span id="total">0</span></div>
+    <button onclick="submitOrder()">주문 완료</button>
+  </div>
+
+  <div class="section" id="queue">
+    <h2>진행 중</h2>
+    <div id="orderQueue"></div>
+    <h2>완료</h2>
+    <div id="orderDone"></div>
+    <div style="margin-top: 2em; text-align: center;">
+      <button onclick="resetOrderNumber()">주문번호 초기화</button>
+    </div>
+  </div>
+
+  <div class="section" id="db">
+    <h2>주문 데이터</h2>
+    <div id="allOrders"></div>
+  
+    <h3>통계</h3>
+    <table>
+      <thead><tr><th>메뉴</th><th>수량</th><th>총액</th></tr></thead>
+      <tbody id="summary"></tbody>
+    </table>
+    <h4>합계 : <span id="totalRevenue">0</span></h4>
+  
+    <h2 style="margin-top: 2em;">기부금 데이터</h2>
+    <h3>기부금</h3>
+    <div>
+      <input id="donorName" placeholder="기부자 이름" style="padding:6px; width:150px; margin-right:8px;">
+      <input id="donationAmount" placeholder="기부금액" type="number" inputmode="numeric" style="padding:6px; width:120px; margin-right:8px;">
+      <button onclick="addDonation()">추가</button>
+    </div>
+    <style>
+      input[type=number]::-webkit-outer-spin-button,
+      input[type=number]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      input[type=number] {
+        appearance: textfield;
+      }
+      .delete-btn {
+        background-color: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 4px;
+        padding: 2px 8px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .order-block button {
+        background-color: var(--primary);
+        color: white;
+        padding: 6px 14px;
+        font-size: 14px;
+        border-radius: 6px;
+        font-weight: 700;
+        transition: background-color 0.3s;
+        margin-left: 12px;
+      }
+      .order-block button:hover {
+        background-color: #1e60d2;
+      }
+    </style>
+    <table style="margin-top: 1em;">
+      <thead>
+        <tr>
+          <th>기부자</th>
+          <th>기부금액</th>
+        </tr>
+      </thead>
+      <tbody id="donationSummary"></tbody>
+    </table>
+    <h4>총 기부금 : <span id="donationTotal">0명 / 0원</span></h4>
+  </div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbwMJ9SZEkIwDXrZNffONS7Wlgi7qD62FmKCXhF_jYGmBnlcbc7eUDsmS9pynhrqts9pEA/exec";
+const menuItems = [
+  { name: "쌍화차", price: 1000, image: "SH.avif" },
+  { name: "핫초코", price: 1000, image: "HC.jpg" },
+  { name: "매실", price: 1000, image: "MS.jpg" }
+];
+let currentOrder = [];
+let allOrders = [];
+let donations = [];
+let orderSeq = 0;
+let usedOrderIds = new Set();
+
+async function loadData() {
+  try {
+    document.body.style.opacity = "0.5"; // 로딩 중임을 표시
+    const response = await fetch(API_URL);
+    const data = await response.json();
+    
+    allOrders = data.orders;
+    donations = data.donations;
+    orderSeq = parseInt(data.orderSeq);
+    usedOrderIds = new Set(allOrders.map(o => o.id));
+    
+    // 화면 갱신
+    renderQueue();
+    renderSummary();
+    renderDonations();
+    document.body.style.opacity = "1";
+  } catch (e) {
+    alert("데이터 로딩 실패! 인터넷 연결을 확인하세요.");
+    document.body.style.opacity = "1";
+  }
+}
+
+// 데이터 저장하기 (주문/기부 발생 시 실행)
+// 구조를 유지하기 위해 비동기 저장을 하지만(fire-and-forget), 사용자에게는 바로 반응을 보입니다.
+function saveData() {
+  const payload = {
+    orders: allOrders,
+    donations: donations,
+    orderSeq: orderSeq
+  };
+  
+  // 백그라운드에서 저장 (사용자를 기다리게 하지 않음)
+  fetch(API_URL, {
+    method: "POST",
+    body: JSON.stringify(payload)
+  }).catch(err => console.error("동기화 실패:", err));
+}
+
+function getNextOrderId() {
+  for (let offset = 0; offset < 999; offset++) {
+    const candidate = (orderSeq + offset) % 999 + 1;
+    if (!usedOrderIds.has(candidate)) {
+      orderSeq = candidate;
+      usedOrderIds.add(candidate);
+      // localStorage.setItem("orderSeq", orderSeq); // 삭제
+      return candidate;
+    }
+  }
+  alert("주문 번호가 모두 사용 중입니다.");
+  return null;
+}
+
+function resetOrderNumber() {
+  if (confirm("정말로 주문번호를 001부터 다시 시작하시겠습니까?")) {
+    orderSeq = 0;
+    usedOrderIds.clear();
+    saveData(); // 변경: 서버 저장
+    alert("주문번호가 초기화되었습니다.");
+  }
+}
+const nameMap = {
+  "쌍화차": "쌍화차",
+  "핫초코": "핫초코",
+  "매실": "매실"
+};
+
+function formatName(name) {
+  return nameMap[name] || name;
+}
+
+function formatCurrency(amount) {
+  return new Intl.NumberFormat("ko-KR").format(amount);
+}
+
+function timeAgo(timestamp) {
+  const now = new Date();
+  const time = new Date(timestamp);
+  const diffMs = now - time;
+  const diffMin = Math.floor(diffMs / 60000);
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffMin < 1) return "방금 전";
+  if (diffMin < 60) return `${diffMin}분 전`;
+  if (diffHr < 24) return `${diffHr}시간 전`;
+  return time.toLocaleString("ko-KR");
+}
+
+function addToOrder(item) {
+  const found = currentOrder.find(i => i.name === item.name);
+  if (found) {
+    found.qty++;
+  } else {
+    currentOrder.push({ ...item, qty: 1 });
+  }
+  updateOrderList();
+}
+
+function renderSummary() {
+  const summary = {};
+  let totalRevenue = 0;
+  let totalCount = 0;
+
+  allOrders.forEach(order => {
+    order.items.forEach(item => {
+      if (!summary[item.name]) summary[item.name] = { qty: 0, total: 0 };
+      summary[item.name].qty++;
+      summary[item.name].total += item.price;
+      totalRevenue += item.price;
+      totalCount++;
+    });
+  });
+
+  const preferredOrder = [
+  "쌍화차", "핫초코", "매실"
+];
+
+  const tbody = document.getElementById("summary");
+  tbody.innerHTML = "";
+  preferredOrder.forEach(name => {
+    if (summary.hasOwnProperty(name)) {
+      const data = summary[name];
+      const row = `<tr><td>${formatName(name)}</td><td>${data.qty}</td><td>${formatCurrency(data.total)}원</td></tr>`;
+      tbody.innerHTML += row;
+    }
+  });
+
+  document.getElementById("totalRevenue").innerText = `${totalCount}잔 / ${formatCurrency(totalRevenue)}원`;
+
+  renderDonations();
+}
+
+function updateOrderList() {
+  const orderList = document.getElementById("orderList");
+  orderList.innerHTML = "";
+  let total = 0;
+  let count = 0;
+  currentOrder.forEach((item, index) => {
+    const wrapper = document.createElement("div");
+    wrapper.className = "order-item";
+    wrapper.style.display = "flex";
+    wrapper.style.justifyContent = "space-between";
+    wrapper.style.alignItems = "center";
+
+    const label = document.createElement("span");
+    label.innerHTML = `${formatName(item.name)}(${formatCurrency(item.price)}원) x ${item.qty}`;
+
+    const controls = document.createElement("div");
+    controls.style.display = "flex";
+    controls.style.gap = "8px";
+
+    const minusBtn = document.createElement("button");
+    minusBtn.innerText = "-";
+    minusBtn.style.padding = "6px 14px";
+    minusBtn.style.fontSize = "16px";
+    minusBtn.onclick = (e) => {
+      e.stopPropagation();
+      item.qty--;
+      if (item.qty <= 0) currentOrder.splice(index, 1);
+      updateOrderList();
+    };
+
+    const plusBtn = document.createElement("button");
+    plusBtn.innerText = "+";
+    plusBtn.style.padding = "6px 14px";
+    plusBtn.style.fontSize = "16px";
+    plusBtn.onclick = (e) => {
+      e.stopPropagation();
+      item.qty++;
+      updateOrderList();
+    };
+
+    controls.appendChild(plusBtn);
+    controls.appendChild(minusBtn);
+
+    wrapper.appendChild(label);
+    wrapper.appendChild(controls);
+    orderList.appendChild(wrapper);
+
+    total += item.price * item.qty;
+    count += item.qty;
+  });
+  document.getElementById("total").innerText = `${count}잔 / ${formatCurrency(total)}원`;
+}
+
+function submitOrder() {
+  if (!currentOrder.length) return;
+  const nextId = getNextOrderId();
+  if (!nextId) return;
+
+  const expandedItems = currentOrder.flatMap(item =>
+    Array.from({ length: item.qty }, () => ({ name: item.name, price: item.price, image: item.image }))
+  );
+  const newOrder = {
+    id: nextId,
+    items: expandedItems,
+    done: false,
+    time: new Date().toISOString()
+  };
+  
+  allOrders.push(newOrder);
+  // localStorage.setItem("orders", JSON.stringify(allOrders)); // 삭제
+  
+  saveData(); // 변경: 서버 저장
+
+  currentOrder = [];
+  updateOrderList();
+  renderQueue();
+  alert("주문이 완료되었습니다!");
+}
+
+function renderMenu() {
+  const menuList = document.getElementById("menuList");
+  menuList.innerHTML = "";
+  menuItems.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "menu-item";
+    div.innerHTML = `
+      <img src="${item.image}">
+      <div style="font-size: 14px;">${formatName(item.name)}</div>
+      <div>${formatCurrency(item.price)}원</div>
+    `;
+    div.onclick = () => addToOrder(item);
+    menuList.appendChild(div);
+  });
+}
+
+function renderQueue() {
+  const queue = document.getElementById("orderQueue");
+  const done = document.getElementById("orderDone");
+  queue.innerHTML = "";
+  done.innerHTML = "";
+
+  // 최신순 정렬 등을 원하면 여기서 allOrders.slice().reverse().forEach...
+  allOrders.forEach((order) => {
+    // ... (기존 렌더링 코드 그대로) ...
+    const div = document.createElement("div");
+    div.className = "order-block";
+    div.style.backgroundColor = order.done ? '#f3f4f6' : '#eaf3ff';
+
+    const grouped = {};
+    order.items.forEach(i => {
+      grouped[i.name] = (grouped[i.name] || 0) + 1;
+    });
+    const itemStr = Object.entries(grouped)
+      .map(([name, qty]) => `${formatName(name)} x ${qty}`)
+      .join(" / ");
+
+    const orderNum = String(order.id).padStart(3, '0');
+    const numColor = order.done ? '#9ca3af' : '#2563eb';
+    const footer = `<small>${order.time ? timeAgo(order.time) : "시간 없음"}</small>`;
+
+    div.innerHTML = `<div class="order-block-content"><span style="color:${numColor}; font-weight:bold">[NO.${orderNum}]</span> ${itemStr}${footer}</div>`;
+
+    const btn = document.createElement("button");
+    btn.innerText = order.done ? "삭제" : "완료";
+    btn.onclick = () => {
+      if (order.done) {
+        if(!confirm("삭제하시겠습니까?")) return;
+        allOrders = allOrders.filter(o => o.id !== order.id);
+        usedOrderIds.delete(order.id);
+      } else {
+        order.done = true;
+      }
+      // localStorage.setItem("orders", ...); // 삭제
+      saveData(); // 변경: 서버 저장
+      renderQueue();
+      renderSummary();
+    };
+    div.appendChild(btn);
+
+    (order.done ? done : queue).appendChild(div);
+  });
+}
+
+
+function addDonation() {
+  const name = document.getElementById("donorName").value.trim();
+  const amount = parseInt(document.getElementById("donationAmount").value.trim());
+  if (!name || isNaN(amount)) {
+    alert("입력 오류");
+    return;
+  }
+  donations.push({ name, amount });
+  // localStorage.setItem("donations", ...); // 삭제
+  saveData(); // 변경: 서버 저장
+  
+  document.getElementById("donorName").value = "";
+  document.getElementById("donationAmount").value = "";
+  renderDonations();
+}
+
+function deleteDonation(index) {
+  if (confirm("삭제하시겠습니까?")) {
+    donations.splice(index, 1);
+    saveData(); // 변경: 서버 저장
+    renderDonations();
+  }
+}
+function renderDonations() {
+  const list = document.getElementById("donationSummary");
+  list.innerHTML = "";
+  let total = 0;
+  donations.forEach((d, i) => {
+    const row = document.createElement("tr");
+    row.innerHTML = `<td>${d.name}</td><td>${formatCurrency(d.amount)}원 <button onclick="deleteDonation(${i})" style="margin-left:10px; padding:2px 8px; background:red; color:white; border:none; border-radius:4px; cursor:pointer;">삭제</button></td>`;
+    list.appendChild(row);
+    total += d.amount;
+  });
+  document.getElementById("donationTotal").innerText = `${donations.length}명 / ${formatCurrency(total)}원`;
+}
+
+function addDonation() {
+  const name = document.getElementById("donorName").value.trim();
+  const amount = parseInt(document.getElementById("donationAmount").value.trim());
+  if (!name || isNaN(amount)) {
+    alert("기부자와 금액을 올바르게 입력해주세요");
+    return;
+  }
+  donations.push({ name, amount });
+  localStorage.setItem("donations", JSON.stringify(donations));
+  document.getElementById("donorName").value = "";
+  document.getElementById("donationAmount").value = "";
+  renderDonations();
+}
+
+// 탭 전환
+[...document.querySelectorAll('.tab')].forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.tab).classList.add('active');
+    if (tab.dataset.tab === "queue") renderQueue();
+    if (tab.dataset.tab === "db") renderSummary();
+  });
+});
+
+renderMenu();
+renderQueue();
+renderSummary();
+document.addEventListener("keydown", function(event) {
+  const kioskTab = document.querySelector(".tab.active[data-tab='kiosk']");
+  if (kioskTab && event.key === "Enter") {
+    event.preventDefault();
+    submitOrder();
+  }
+});
+
+document.addEventListener("keydown", function(event) {
+  const dbTab = document.querySelector(".tab.active[data-tab='db']");
+  const nameInput = document.getElementById("donorName");
+  const amountInput = document.getElementById("donationAmount");
+  if (
+    dbTab && event.key === "Enter" &&
+    (document.activeElement === nameInput || document.activeElement === amountInput)
+  ) {
+    event.preventDefault();
+    addDonation();
+  }
+});
+
+const tabList = Array.from(document.querySelectorAll('.tab'));
+document.addEventListener("keydown", function(event) {
+  const currentIndex = tabList.findIndex(tab => tab.classList.contains("active"));
+  if (event.key === "ArrowLeft") {
+    const prevIndex = (currentIndex - 1 + tabList.length) % tabList.length;
+    tabList[prevIndex].click();
+  } else if (event.key === "ArrowRight") {
+    const nextIndex = (currentIndex + 1) % tabList.length;
+    tabList[nextIndex].click();
+  }
+});
+
+renderMenu();
+loadData();
+
+</script>
+</body>
+</html>
